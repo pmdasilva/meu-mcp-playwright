@@ -1,0 +1,37 @@
+{
+  "id": "noticias-falha",
+  "name": "Falha controlada de seletor",
+  "description": "Valida que uma falha de seletor é registrada sem encerrar os servidores.",
+  "site": "https://news.ycombinator.com/",
+  "allowedDomains": [
+    "news.ycombinator.com"
+  ],
+  "browser": {
+    "headless": true,
+    "slowMo": 0,
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    }
+  },
+  "timeout": 10000,
+  "actions": [
+    {
+      "id": "abrir-portal",
+      "description": "Abrir Hacker News",
+      "type": "navigate"
+    },
+    {
+      "id": "seletor-inexistente",
+      "description": "Aguardar seletor inexistente",
+      "type": "wait",
+      "selector": "[data-framework-selector-inexistente]",
+      "timeout": 1000
+    }
+  ],
+  "evidence": {
+    "screenshot": true,
+    "trace": true,
+    "maskedSelectors": []
+  }
+}

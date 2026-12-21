@@ -1,0 +1,27 @@
+{
+  "name": "meu-mcp-playwright",
+  "version": "1.0.0",
+  "description": "Framework MCP de automação Playwright com dashboard e evidências",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "start:dashboard": "node dashboard-server.js",
+    "start:inspector": "npx -y @modelcontextprotocol/inspector node server.js",
+    "test": "node --test automated-tests",
+    "test:scenario": "node tests/run.js",
+    "test:trace": "node tests/test-trace.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "dotenv": "^18.0.10",
+    "playwright": "^1.66.1",
+    "zod": "^4.6.7"
+  }
+}

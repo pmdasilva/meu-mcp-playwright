@@ -1,0 +1,50 @@
+{
+  "id": "example",
+  "name": "Site de exemplo",
+  "description": "Valida uma página pública simples em example.com.",
+  "site": "https://example.com/",
+  "allowedDomains": [
+    "example.com"
+  ],
+  "browser": {
+    "headless": true,
+    "slowMo": 0,
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "timeout": 20000,
+  "actions": [
+    {
+      "id": "abrir-site",
+      "description": "Abrir example.com",
+      "type": "navigate"
+    },
+    {
+      "id": "validar-url",
+      "description": "Validar URL final",
+      "type": "assertURL",
+      "expected": "https://example.com/"
+    },
+    {
+      "id": "validar-titulo",
+      "description": "Validar título",
+      "type": "assertText",
+      "selector": "body",
+      "expected": "This domain is for use in documentation examples"
+    },
+    {
+      "id": "extrair-titulo",
+      "description": "Extrair título principal",
+      "type": "extract",
+      "selector": "title",
+      "field": "titulo"
+    }
+  ],
+  "evidence": {
+    "screenshot": true,
+    "trace": true,
+    "maskedSelectors": []
+  }
+}

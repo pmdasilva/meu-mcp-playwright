@@ -1,0 +1,31 @@
+{
+  "id": "teste-novo",
+  "status": "planejado",
+  "name": "Novo roteiro",
+  "description": "Modelo inicial: preencha o site, a allowlist e as ações para habilitar o teste.",
+  "site": "https://example.com/",
+  "allowedDomains": [
+    "example.com"
+  ],
+  "browser": {
+    "headless": true,
+    "slowMo": 0,
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    }
+  },
+  "timeout": 30000,
+  "actions": [
+    {
+      "id": "abrir-site",
+      "description": "Abrir o site",
+      "type": "navigate"
+    }
+  ],
+  "evidence": {
+    "screenshot": true,
+    "trace": true,
+    "maskedSelectors": []
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+.env
+evidencias/execucoes/
+evidencias/.execution-locks/
+evidencias/*
+!evidencias/prints/
+!evidencias/prints/*.png
+tests/uploads/

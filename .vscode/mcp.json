@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "playwright-noticias": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/server.js"]
+    }
+  }
+}

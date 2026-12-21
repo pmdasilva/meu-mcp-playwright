@@ -1,0 +1,59 @@
+{
+  "id": "noticias",
+  "name": "Portal de notícias",
+  "description": "Abre o Hacker News, valida a página e extrai títulos e links das manchetes.",
+  "site": "https://news.ycombinator.com/",
+  "allowedDomains": [
+    "news.ycombinator.com"
+  ],
+  "browser": {
+    "headless": true,
+    "slowMo": 0,
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    }
+  },
+  "timeout": 30000,
+  "actions": [
+    {
+      "id": "abrir-portal",
+      "description": "Abrir Hacker News",
+      "type": "navigate"
+    },
+    {
+      "id": "aguardar-manchetes",
+      "description": "Aguardar a primeira manchete",
+      "type": "wait",
+      "selector": ".titleline > a",
+      "timeout": 10000
+    },
+    {
+      "id": "validar-titulo",
+      "description": "Validar título da página",
+      "type": "assertText",
+      "selector": "body",
+      "expected": "Hacker News"
+    },
+    {
+      "id": "extrair-titulos",
+      "description": "Extrair títulos das notícias",
+      "type": "extract",
+      "selector": ".titleline > a",
+      "field": "titulos"
+    },
+    {
+      "id": "extrair-links",
+      "description": "Extrair links das notícias",
+      "type": "extract",
+      "selector": ".titleline > a",
+      "field": "links",
+      "attribute": "href"
+    }
+  ],
+  "evidence": {
+    "screenshot": true,
+    "trace": true,
+    "maskedSelectors": []
+  }
+}

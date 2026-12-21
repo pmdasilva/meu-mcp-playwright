@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Playwright MCP Framework</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="dashboard">
+    <header>
+      <div>
+        <h1>Playwright MCP Framework</h1>
+        <p>Execução e troubleshooting de roteiros cadastrados</p>
+      </div>
+      <span class="badge">AMBIENTE LOCAL</span>
+    </header>
+
+    <section class="toolbar" aria-label="Controles de execução">
+      <label for="testSelect">Roteiro</label>
+      <select id="testSelect"></select>
+      <button id="runButton" type="button">Executar roteiro</button>
+      <button id="cancelButton" type="button" class="secondary" disabled>Cancelar</button>
+      <button id="refreshButton" type="button" class="secondary">Atualizar histórico</button>
+      <span id="connectionStatus" role="status">Carregando roteiros…</span>
+    </section>
+
+    <section class="run-summary" aria-live="polite">
+      <div><span>Status</span><strong id="runStatus">Aguardando</strong></div>
+      <div><span>Execução</span><strong id="executionId">—</strong></div>
+      <div><span>Etapa atual</span><strong id="currentStage">—</strong></div>
+      <div><span>Duração</span><strong id="duration">—</strong></div>
+    </section>
+
+    <section class="history">
+      <label for="historySelect">Execução para visualizar</label>
+      <select id="historySelect"></select>
+      <button id="openRunButton" type="button" class="secondary">Abrir</button>
+      <label for="compareSelect">Comparar com</label>
+      <select id="compareSelect"></select>
+      <button id="compareButton" type="button" class="secondary">Comparar</button>
+      <a id="jsonReport" class="link-button" hidden>JSON</a>
+      <a id="htmlReport" class="link-button" hidden>Relatório HTML</a>
+    </section>
+
+    <nav class="view-tabs" aria-label="Visualizações do dashboard">
+      <button type="button" data-view="execution" class="active" aria-pressed="true">Execução</button>
+      <button type="button" data-view="gallery" aria-pressed="false">Galeria de prints</button>
+      <button type="button" data-view="builder" aria-pressed="false">Configuração por IA</button>
+    </nav>
+
+    <div id="executionView">
+      <div id="testDescription" class="test-description">Selecione um roteiro para ver sua descrição.</div>
+      <div class="timeline" id="timeline" aria-label="Linha do tempo das etapas"></div>
+
+      <div class="content">
+        <aside>
+          <h2>Etapas</h2>
+          <div id="stages"></div>
+        </aside>
+        <main>
+          <h2 id="stageTitle">Detalhes da execução</h2>
+          <div class="screen">
+            <div class="address" id="siteAddress">Nenhum roteiro selecionado</div>
+            <div class="snapshot" id="snapshot">
+              <p>Execute ou selecione uma execução no histórico para consultar os dados.</p>
+            </div>
+          </div>
+          <nav class="tabs" aria-label="Painéis de diagnóstico">
+            <button type="button" data-tab="snapshot" class="active">Snapshot</button>
+            <button type="button" data-tab="logs">Logs</button>
+            <button type="button" data-tab="network">Network</button>
+            <button type="button" data-tab="console">Console</button>
+            <button type="button" data-tab="errors">Errors</button>
+          </nav>
+          <pre class="output" id="diagnostics">Os dados reais da execução aparecerão aqui.</pre>
+          <div class="hint" id="stageHint"></div>
+          <section id="analysisPanel" class="analysis-panel" hidden>
+            <button id="analyzeFailureButton" type="button" class="secondary">Analisar falha com IA</button>
+            <p id="analysisMessage" role="status"></p>
+            <pre id="analysisResult" class="output" hidden></pre>
+          </section>
+        </main>
+      </div>
+
+      <footer>
+        <span id="footerMessage">Os roteiros são carregados da pasta tests/.</span>
+        <div>
+          <button id="previousButton" type="button" class="secondary">← Anterior</button>
+          <button id="nextButton" type="button" class="secondary">Próxima →</button>
+        </div>
+      </footer>
+    </div>
+
+    <section id="galleryView" class="gallery-view" aria-labelledby="galleryTitle" hidden>
+      <div class="gallery-heading">
+        <div>
+          <h2 id="galleryTitle">Galeria de prints</h2>
+          <p id="gallerySummary">Carregando screenshots das execuções salvas…</p>
+        </div>
+      </div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+
+    <section id="builderView" class="builder-view" aria-labelledby="builderTitle" hidden>
+      <div class="builder-heading">
+        <div>
+          <h2 id="builderTitle">Configuração por IA</h2>
+          <p>Gere uma proposta, revise as etapas e autorize separadamente o salvamento e a execução.</p>
+        </div>
+        <span id="builderProviderStatus" class="builder-provider" role="status">Verificando provedor…</span>
+      </div>
+
+      <div class="builder-load">
+        <label for="builderSavedTest">Reabrir roteiro existente</label>
+        <select id="builderSavedTest"></select>
+        <button id="builderLoadTest" type="button" class="secondary">Abrir roteiro</button>
+      </div>
+
+      <div class="builder-columns">
+        <form id="builderForm" class="builder-form">
+          <label for="builderName">Nome do teste<input id="builderName" maxlength="120" required></label>
+          <label for="builderSite">URL do site<input id="builderSite" type="url" placeholder="https://example.com/" required></label>
+          <label for="builderObjective">Objetivo<textarea id="builderObjective" maxlength="1000" rows="2" required></textarea></label>
+          <label for="builderTemplate">Modelo de instrução
+            <select id="builderTemplate"></select>
+          </label>
+          <div class="template-controls">
+            <button id="useTemplate" type="button" class="secondary">Usar modelo</button>
+          </div>
+          <label for="builderPrompt">Instruções do teste<textarea id="builderPrompt" maxlength="6000" rows="5" required></textarea></label>
+
+          <div class="builder-options">
+            <label for="builderBrowser">Navegador
+              <select id="builderBrowser"><option value="chromium">Chromium</option></select>
+            </label>
+            <label for="builderTimeout">Timeout (ms)
+              <input id="builderTimeout" type="number" min="1000" max="300000" step="1000" value="30000">
+            </label>
+            <label class="checkbox-label"><input id="builderVisual" type="checkbox"> Modo visual</label>
+            <label class="checkbox-label"><input id="builderScreenshot" type="checkbox" checked> Capturar screenshots</label>
+            <label class="checkbox-label"><input id="builderTrace" type="checkbox" checked> Gerar trace</label>
+          </div>
+
+          <div class="builder-buttons">
+            <button id="generateDraft" type="button">Gerar teste com IA</button>
+            <button id="showSteps" type="button" class="secondary">Visualizar etapas</button>
+            <button id="editDraft" type="button" class="secondary">Editar roteiro</button>
+          </div>
+        </form>
+
+        <div class="builder-review">
+          <div class="builder-section-heading">
+            <div>
+              <h3>Etapas propostas</h3>
+              <p>Revise seletores e valores antes de salvar ou executar.</p>
+            </div>
+            <div class="add-action">
+              <select id="newActionType" aria-label="Tipo da nova ação">
+                <option value="navigate">Navegar</option>
+                <option value="click">Clicar</option>
+                <option value="fill">Preencher</option>
+                <option value="wait">Aguardar</option>
+                <option value="extract">Extrair</option>
+                <option value="assertText">Validar texto</option>
+                <option value="assertVisible">Validar visibilidade</option>
+                <option value="assertURL">Validar URL</option>
+                <option value="select">Selecionar opção</option>
+                <option value="upload">Enviar documento</option>
+                <option value="screenshot">Screenshot</option>
+              </select>
+              <button id="addAction" type="button" class="secondary">Adicionar etapa</button>
+            </div>
+          </div>
+          <div id="actionEditor" class="action-editor">
+            <p>Gere ou abra um roteiro para revisar suas etapas.</p>
+          </div>
+          <details class="json-editor">
+            <summary>Visualizar ou editar JSON</summary>
+            <textarea id="builderJson" spellcheck="false" aria-label="JSON do roteiro"></textarea>
+            <button id="applyJson" type="button" class="secondary">Aplicar JSON ao editor</button>
+          </details>
+          <div class="builder-buttons">
+            <button id="validateDraft" type="button" class="secondary">Validar configuração</button>
+            <button id="saveDraft" type="button" class="secondary">Salvar teste</button>
+            <button id="runDraft" type="button">Executar teste</button>
+          </div>
+          <p id="builderMessage" class="builder-message" role="status">A geração não inicia o navegador.</p>
+        </div>
+      </div>
+
+      <details class="prompt-library">
+        <summary>Biblioteca de prompts reutilizáveis</summary>
+        <div class="prompt-library-form">
+          <label for="promptTemplateName">Nome do modelo<input id="promptTemplateName" maxlength="120"></label>
+          <label for="promptTemplateDescription">Descrição<input id="promptTemplateDescription" maxlength="500"></label>
+          <label class="checkbox-label"><input id="promptTemplateFavorite" type="checkbox"> Favorito</label>
+          <div class="builder-buttons">
+            <button id="savePromptTemplate" type="button" class="secondary">Salvar modelo</button>
+            <button id="duplicatePromptTemplate" type="button" class="secondary">Duplicar modelo</button>
+            <button id="deletePromptTemplate" type="button" class="secondary">Excluir modelo</button>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+</body>
+</html>
